@@ -1,0 +1,61 @@
+name: Feature request
+description: Suggest a workflow, a UI improvement, or a new integration.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        OpenCode Manager is intentionally small and local-first. Before proposing a feature, check whether it fits the panel's 560 px surface and whether it can work without sending task data to a model.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: Describe the workflow, not only the proposed UI.
+      placeholder: When I run several sessions across projects, I cannot ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What would you like the panel to do?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Existing workarounds, other tools, or a smaller version of the idea.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Feed
+        - Board
+        - Sessions
+        - Waiting queue
+        - Compose
+        - Settings
+        - Localization
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and did not find a duplicate.
+          required: true
+        - label: This feature keeps tasks local and does not require sending task data to a model.
+          required: true

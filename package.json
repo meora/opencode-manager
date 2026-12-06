@@ -1,0 +1,60 @@
+{
+  "name": "opencode-manager-gui",
+  "version": "0.1.0",
+  "description": "Task board and session cockpit GUI plugin for OpenCode Desktop.",
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "opencode-desktop",
+    "plugin",
+    "solid-js",
+    "kanban",
+    "task-manager",
+    "session-manager",
+    "productivity"
+  ],
+  "license": "MIT",
+  "author": "meora (https://github.com/meora)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./gui-experimental": "./dist/gui-experimental.cjs"
+  },
+  "files": [
+    "src",
+    "dist",
+    "docs",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "RELEASING.md"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm run build",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run typecheck"
+  },
+  "dependencies": {
+    "@opencode/plugin": "2.3.0"
+  },
+  "devDependencies": {
+    "solid-js": "^1.9.0",
+    "typescript": "^5.6.0",
+    "vite": "^7.0.0",
+    "vite-plugin-solid": "^2.11.0"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meora/opencode-manager.git"
+  },
+  "homepage": "https://github.com/meora/opencode-manager#readme",
+  "bugs": {
+    "url": "https://github.com/meora/opencode-manager/issues"
+  }
+}
