@@ -11,7 +11,6 @@ export function SessionCard(props: {
   from: PanelView
   taskKey?: string
   onDetach?: () => void
-  onRestore?: () => void
 }) {
   const ctx = usePlugin<typeof definition>()
   const info = () => props.row.info
@@ -51,18 +50,6 @@ export function SessionCard(props: {
             <ctx.ui.Icon name="arrow-up-right" size="small" />
             <span>{ctx.t("action.openTab")}</span>
           </button>
-          <Show when={props.onRestore}>
-            <button
-              class="om-link"
-              onClick={(event) => {
-                event.stopPropagation()
-                props.onRestore?.()
-              }}
-              onKeyDown={(event) => event.stopPropagation()}
-            >
-              {ctx.t("action.restore")}
-            </button>
-          </Show>
           <Show when={props.onDetach}>
             <button
               class="om-link"

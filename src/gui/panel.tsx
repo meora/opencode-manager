@@ -24,14 +24,13 @@ import { Board } from "./components/Board.js"
 import { Composer } from "./components/Composer.js"
 import { FeedView } from "./components/FeedView.js"
 import { FormSheet } from "./components/FormSheet.js"
+import { InboxView } from "./components/InboxView.js"
 import { ManagerSettings } from "./components/ManagerSettings.js"
 import { ProjectMenu } from "./components/ProjectMenu.js"
-import { SessionsView } from "./components/SessionsView.js"
 import { SessionView } from "./components/SessionView.js"
 import { TaskView } from "./components/TaskView.js"
-import { WaitingQueue } from "./components/WaitingQueue.js"
 
-export type PanelView = "feed" | "board" | "sessions" | "task" | "session"
+export type PanelView = "feed" | "board" | "inbox" | "task" | "session"
 
 export type ProjectRef = {
   readonly id: string
@@ -399,8 +398,6 @@ export function createManager(props: { session: () => MountedSession }) {
     return items
   })
 
-  const waitingFor = (id: string): WaitingItem[] => waiting().filter((item) => item.sessionID === id)
-
   /** One badge count per session, no matter how many questions it is waiting on. */
   const waitingSessionCount = createMemo(() => new Set(waiting().map((item) => item.sessionID)).size)
 
@@ -524,8 +521,8 @@ export function createManager(props: { session: () => MountedSession }) {
     setSessionID(null)
   }
 
-  const goSessions = (): void => {
-    setView("sessions")
+  const goInbox = (): void => {
+    setView("inbox")
     setTaskID(null)
     setSessionID(null)
   }
@@ -539,14 +536,14 @@ export function createManager(props: { session: () => MountedSession }) {
   }
 
   /** Which top-level tab owns the current drill-down. */
-  const activeTab = createMemo<"feed" | "board" | "sessions">(() => {
+  const activeTab = createMemo<"feed" | "board" | "inbox">(() => {
     const current = view()
     if (current === "feed") return "feed"
-    if (current === "sessions") return "sessions"
+    if (current === "inbox") return "inbox"
     if (current === "session") {
       const from = backTo()
       if (from === "feed") return "feed"
-      if (from === "sessions") return "sessions"
+      if (from === "inbox") return "inbox"
     }
     return "board"
   })
@@ -908,7 +905,6 @@ export function createManager(props: { session: () => MountedSession }) {
     unassignedRows,
     stats,
     waiting,
-    waitingFor,
     waitingSessionCount,
     selectedTask,
     selectedRow,
@@ -920,7 +916,7 @@ export function createManager(props: { session: () => MountedSession }) {
     back,
     goFeed,
     goBoard,
-    goSessions,
+    goInbox,
     openProjectBoard,
     activeTab,
     createTask,
@@ -1033,15 +1029,6 @@ export function ManagerPanel(props: { session: MountedSession }) {
             onClick={manager.goFeed}
           >
             <span>{ctx.t("tabs.feed")}</span>
-            <Show when={manager.waitingSessionCount() > 0}>
-              <span
-                class="om-seg-badge"
-                title={ctx.t("waiting.sessions", { count: manager.waitingSessionCount() })}
-                aria-label={ctx.t("waiting.sessions", { count: manager.waitingSessionCount() })}
-              >
-                {manager.waitingSessionCount()}
-              </span>
-            </Show>
           </button>
           <button
             class="om-seg-item"
@@ -1054,49 +1041,60 @@ export function ManagerPanel(props: { session: MountedSession }) {
           </button>
           <button
             class="om-seg-item"
-            classList={{ "om-seg-active": manager.activeTab() === "sessions" }}
+            classList={{ "om-seg-active": manager.activeTab() === "inbox" }}
             role="tab"
-            aria-selected={manager.activeTab() === "sessions"}
-            onClick={manager.goSessions}
+            aria-selected={manager.activeTab() === "inbox"}
+            onClick={manager.goInbox}
           >
-            {ctx.t("tabs.sessions")}
+            <span>{ctx.t("tabs.inbox")}</span>
+            <Show when={manager.waitingSessionCount() > 0}>
+              <span
+                class="om-seg-badge"
+                title={ctx.t("waiting.sessions", { count: manager.waitingSessionCount() })}
+                aria-label={ctx.t("waiting.sessions", { count: manager.waitingSessionCount() })}
+              >
+                {manager.waitingSessionCount()}
+              </span>
+            </Show>
           </button>
         </div>
 
-        <div class="om-toolbar">
-          <div class="om-search-wrap">
-            <ctx.ui.Icon name="magnifying-glass" size="small" />
-            <input
-              class="om-search"
-              type="search"
-              value={manager.query()}
-              placeholder={ctx.t("search.placeholder")}
-              aria-label={ctx.t("search.placeholder")}
-              onInput={(event) => manager.setQuery(event.currentTarget.value)}
-            />
+        <Show when={manager.view() !== "inbox"}>
+          <div class="om-toolbar">
+            <div class="om-search-wrap">
+              <ctx.ui.Icon name="magnifying-glass" size="small" />
+              <input
+                class="om-search"
+                type="search"
+                value={manager.query()}
+                placeholder={ctx.t("search.placeholder")}
+                aria-label={ctx.t("search.placeholder")}
+                onInput={(event) => manager.setQuery(event.currentTarget.value)}
+              />
+            </div>
+            <div class="om-chips">
+              <For each={FILTERS}>
+                {(item) => (
+                  <button
+                    class="om-chip"
+                    classList={{ "om-chip-active": manager.filter() === item }}
+                    title={
+                      item === "hidden"
+                        ? ctx.t("filter.hiddenHint", { days: manager.autoHideDays() })
+                        : undefined
+                    }
+                    onClick={() => manager.setFilter(item)}
+                  >
+                    {filterLabel(ctx.t, item)}
+                    <Show when={item === "hidden" && manager.hiddenCount() > 0}>
+                      <span class="om-chip-count">{manager.hiddenCount()}</span>
+                    </Show>
+                  </button>
+                )}
+              </For>
+            </div>
           </div>
-          <div class="om-chips">
-            <For each={FILTERS}>
-              {(item) => (
-                <button
-                  class="om-chip"
-                  classList={{ "om-chip-active": manager.filter() === item }}
-                  title={
-                    item === "hidden"
-                      ? ctx.t("filter.hiddenHint", { days: manager.autoHideDays() })
-                      : undefined
-                  }
-                  onClick={() => manager.setFilter(item)}
-                >
-                  {filterLabel(ctx.t, item)}
-                  <Show when={item === "hidden" && manager.hiddenCount() > 0}>
-                    <span class="om-chip-count">{manager.hiddenCount()}</span>
-                  </Show>
-                </button>
-              )}
-            </For>
-          </div>
-        </div>
+        </Show>
       </header>
 
       <Show when={manager.data.error()}>
@@ -1119,16 +1117,13 @@ export function ManagerPanel(props: { session: MountedSession }) {
           }
         >
           <Show when={manager.view() === "feed"}>
-            <WaitingQueue m={manager} />
-          </Show>
-          <Show when={manager.view() === "feed"}>
             <FeedView m={manager} />
           </Show>
           <Show when={manager.view() === "board"}>
             <Board m={manager} />
           </Show>
-          <Show when={manager.view() === "sessions"}>
-            <SessionsView m={manager} />
+          <Show when={manager.view() === "inbox"}>
+            <InboxView m={manager} />
           </Show>
           <Show when={manager.view() === "task"}>
             <TaskView m={manager} />
@@ -1139,7 +1134,7 @@ export function ManagerPanel(props: { session: MountedSession }) {
         </Show>
       </div>
 
-      <Show when={manager.view() !== "sessions" && manager.view() !== "feed"}>
+      <Show when={manager.view() !== "inbox" && manager.view() !== "feed"}>
         <Composer m={manager} />
       </Show>
     </div>

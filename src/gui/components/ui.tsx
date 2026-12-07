@@ -130,7 +130,7 @@ export function SubagentTitles(props: {
   )
 }
 
-export function Empty(props: { text: string; icon?: "task" | "bubble-5" | "magnifying-glass" }) {
+export function Empty(props: { text: string; icon?: "task" | "bubble-5" | "magnifying-glass" | "circle-check" }) {
   const ctx = usePlugin<typeof definition>()
   return (
     <div class="om-empty">

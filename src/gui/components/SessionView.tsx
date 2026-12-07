@@ -3,7 +3,6 @@ import { Show } from "solid-js"
 import type { definition } from "../definition.js"
 import type { Manager } from "../panel.js"
 import { agentName, modelName, money, sessionActivity, shortTime, statusLabel } from "../status.js"
-import { WaitingQueue } from "./WaitingQueue.js"
 import { Empty, StatusDot, SubagentBadge, SubagentTitles } from "./ui.js"
 
 export function SessionView(props: { m: Manager }) {
@@ -115,10 +114,6 @@ export function SessionView(props: { m: Manager }) {
                 <span>{ctx.t("action.archive")}</span>
               </button>
             </div>
-
-            <Show when={m.waitingFor(info().id).length > 0}>
-              <WaitingQueue m={m} onlySession={info().id} />
-            </Show>
           </div>
         )
       }}

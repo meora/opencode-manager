@@ -69,14 +69,14 @@ The production bundle is `dist/gui-experimental.cjs`. It is generated and ignore
 There is no automated UI test suite yet. Before opening a pull request that touches the UI, check the relevant items:
 
 - [ ] Open a session, press `Ctrl+Q`, and confirm the panel toggles.
-- [ ] Switch between `Feed`, `Board`, and `Sessions`; no layout overflow at 560 px.
+- [ ] Switch between `Feed`, `Board`, and `Inbox`; no layout overflow at 560 px.
 - [ ] Create a task, rename it, add a description, and drag it between all four columns.
 - [ ] Add and delete a comment; the comment count appears on the board card.
 - [ ] Collapse and expand every board column and the Unassigned tray; counters still match.
 - [ ] Attach and detach a session; the Unassigned tray updates.
 - [ ] Start a session from Compose with an agent/model/variant and confirm it lands in the task.
 - [ ] Send a reply with `Ctrl+Enter`; try both `Queue` and `Steer`.
-- [ ] Answer a permission and a form from the Feed; `Open tab` opens the right session.
+- [ ] Answer a permission and a form from the Inbox; `Open tab` opens the right session.
 - [ ] Favorite a session, check the `Favorites` filter, and confirm it is exempt from auto-hide.
 - [ ] Set auto-hide to a short threshold, find a hidden session under `Hidden`, and restore it.
 - [ ] Switch the app language and confirm both English and Russian copy is present.

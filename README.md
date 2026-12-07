@@ -39,15 +39,14 @@ OpenCode Manager adds a 560 px side panel that answers those questions without l
 | --- | --- |
 | **Feed** | Every root session across all projects, including archived ones, newest activity first and grouped by day. Project and status chips, cost, time, subagent activity, favorites, and a shortcut to the project board. |
 | **Board** | A local Kanban board with `Backlog`, `In progress`, `Review`, and `Done`. Drag tasks between columns, collapse any column, and see counters in `(parentheses)`. |
-| **Sessions** | A project-scoped session list with search and filters. Inspect a session, attach or detach it, open its tab, fork, compact, archive, or stop it. |
+| **Inbox** | Every permission and form from every project in one queue, with `Allow`, `Always`, `Reject`, `Open form`, and `Open tab`. The tab badge shows the number of sessions waiting. |
 | **Task cards** | Priority flag, task key, session counters (`total / running / waiting`), and a token total for the task and its whole subagent family. |
 | **Task detail** | A description and local comments on every task, plus a direct `Open tab` action on each linked session. A comment count appears on the board card. |
 | **Unassigned** | Sessions that do not belong to a task yet, with attach and "task from session" actions. The tray collapses like a column. |
-| **Waiting queue** | Permissions and forms in one place, with `Allow`, `Always`, `Reject`, `Open form`, and `Open tab`. The Feed tab shows a badge with the number of sessions waiting. |
 | **Compose** | Start a new session into a task with an agent, model, variant, and prompt. Queue a prompt or steer a running session. `Ctrl+Enter` sends. |
 | **Favorites** | Star a session from the Feed and filter by it. Favorites are never auto-hidden. |
 | **Auto-hide** | Old unassigned idle sessions disappear after a configurable threshold, stay available under `Hidden`, and come back on new activity or manual restore. |
-| **Search & filters** | Search across task keys, titles, descriptions, comments, sessions, projects, agents, and models. Filter by `All`, `Favorites`, `Running`, `Waiting`, `Error`, `Idle`, or `Hidden`. |
+| **Search & filters** | Search tasks and sessions in Feed and Board, and filter by `All`, `Favorites`, `Running`, `Waiting`, `Error`, `Idle`, or `Hidden`. |
 | **Bilingual** | English and Russian through the host's `ctx.t`, so the panel follows the app language. |
 
 ## Install
@@ -104,7 +103,7 @@ Forward slashes work on Windows. After changing the plugin, reload OpenCode or u
 - Or run **Manager: toggle panel** from the command palette.
 - Or use **Session → Manager** in the session menu.
 
-The panel contains three tabs: **Feed · Board · Sessions**.
+The panel contains three tabs: **Feed · Board · Inbox**.
 
 ## A quick tour
 
@@ -112,7 +111,7 @@ The panel contains three tabs: **Feed · Board · Sessions**.
 2. **Feed** shows root sessions from every project, newest first. Archived sessions are included here because the Feed is a history, not just a to-do list. Click a row to inspect it, or use the arrow to jump to its project board.
 3. **Board** is the planning surface. Create a task, open it to add a description or a comment, drag it between columns, and attach sessions from the Unassigned tray.
 4. **Compose** starts a new session directly into a task. You can choose the agent, model, and variant, then send with `Ctrl+Enter`.
-5. **Waiting** plates appear at the top of the Feed when a session needs a permission or a form. Answer without leaving the panel, or use `Open tab` to jump to the session.
+5. **Inbox** collects every waiting permission and form across projects. Answer without leaving the panel, or use `Open tab` to jump to the session.
 6. **Star** sessions you care about. Use the gear button to configure auto-hide.
 
 ## Concepts
@@ -121,8 +120,9 @@ The panel contains three tabs: **Feed · Board · Sessions**.
 | --- | --- |
 | **Task** | A local card with a generated key such as `PRJ-1`, a status, a priority, a description, comments, and zero or more sessions. Tasks are not visible to agents. |
 | **Session** | An OpenCode root session. A session can be attached to one task at a time. |
+| **Inbox** | The single global queue for pending permissions and forms across all projects. |
 | **Subagent** | A nested session. Running subagents and token usage roll up into the parent session and task. |
-| **Waiting item** | A pending permission or form request from a session. Waiting plates live in the Feed. |
+| **Waiting item** | A pending permission or form request from a session. Waiting plates live in the Inbox. |
 | **Favorite** | A local star on a session. Favorites are exempt from auto-hide. |
 | **Hidden** | A local view of old unassigned idle sessions. Hidden is not the same as OpenCode's archive. |
 
@@ -170,7 +170,7 @@ Task titles, descriptions, comments, keys, favorites, and hidden-session state s
 - The Manager is a **side panel**; OpenCode does not expose a separate-window or fullscreen surface for it yet.
 - The panel is designed for a **560 px** width. It avoids horizontal overflow at that size.
 - The Feed contains **root sessions**; subagents are rolled up into their parents and shown as badges.
-- `Sessions` excludes archived sessions. `Feed` includes them.
+- The Inbox is global: it shows waiting permissions and forms from every project.
 - Auto-hide only applies to **unassigned, idle root sessions**. Assigned, running, and waiting sessions are never hidden.
 - Worktrees, PR/CI status, diff review, and context/todo browsers are intentionally out of scope for now.
 - There is no automated test suite yet. CI runs `typecheck` and the production build.
@@ -190,7 +190,7 @@ flowchart LR
 - `src/index.ts` is the server half. It is intentionally empty and exists to keep a stable plugin id, `opencode-manager`, plus a place for future integrations.
 - `src/gui.tsx` registers the side panel, the toggle command, and the session menu item.
 - Session data is paginated and refreshed by host events, with a low-frequency polling fallback.
-- Derived state is kept in Solid memos, so the Feed, Board, and Sessions views share one tree walk and one source of truth.
+- Derived state is kept in Solid memos, so the Feed, Board, and Inbox views share one tree walk and one source of truth.
 - The GUI bundle is written to `dist/gui-experimental.cjs` by Vite and is the file the desktop app loads.
 
 ## Troubleshooting
@@ -216,7 +216,7 @@ Project layout:
 | `src/gui/panel.tsx` | Manager state, navigation, filters, and actions |
 | `src/gui/data.ts` | Paginated loading and live event subscriptions |
 | `src/gui/store.ts` | Task, favorite, restore, and auto-hide store |
-| `src/gui/components/` | Feed, board, task, session, composer, and form UI |
+| `src/gui/components/` | Feed, board, inbox, task, session, composer, and form UI |
 | `src/gui/i18n.ts` | English and Russian copy |
 | `src/gui/styles.css` | Panel styling and compact layout |
 | `src/index.ts` | Empty server half with the stable plugin id |

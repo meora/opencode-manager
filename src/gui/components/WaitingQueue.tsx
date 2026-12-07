@@ -3,12 +3,9 @@ import { For, Show } from "solid-js"
 import type { definition } from "../definition.js"
 import type { Manager } from "../panel.js"
 
-export function WaitingQueue(props: { m: Manager; onlySession?: string }) {
+export function WaitingQueue(props: { m: Manager }) {
   const ctx = usePlugin<typeof definition>()
-  const items = () => {
-    const list = props.m.waiting()
-    return props.onlySession ? list.filter((item) => item.sessionID === props.onlySession) : list
-  }
+  const items = () => props.m.waiting()
 
   return (
     <Show when={items().length > 0}>
