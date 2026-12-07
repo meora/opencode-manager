@@ -41,12 +41,13 @@ OpenCode Manager adds a 560 px side panel that answers those questions without l
 | **Board** | A local Kanban board with `Backlog`, `In progress`, `Review`, and `Done`. Drag tasks between columns, collapse any column, and see counters in `(parentheses)`. |
 | **Sessions** | A project-scoped session list with search and filters. Inspect a session, attach or detach it, open its tab, fork, compact, archive, or stop it. |
 | **Task cards** | Priority flag, task key, session counters (`total / running / waiting`), and a token total for the task and its whole subagent family. |
+| **Task detail** | A description and local comments on every task, with a comment count on the board card. |
 | **Unassigned** | Sessions that do not belong to a task yet, with attach and "task from session" actions. The tray collapses like a column. |
 | **Waiting queue** | Permissions and forms in one place, with `Allow`, `Always`, `Reject`, `Open form`, and `Open tab`. The Feed tab shows a badge with the number of sessions waiting. |
 | **Compose** | Start a new session into a task with an agent, model, variant, and prompt. Queue a prompt or steer a running session. `Ctrl+Enter` sends. |
 | **Favorites** | Star a session from the Feed and filter by it. Favorites are never auto-hidden. |
 | **Auto-hide** | Old unassigned idle sessions disappear after a configurable threshold, stay available under `Hidden`, and come back on new activity or manual restore. |
-| **Search & filters** | Search across task keys, titles, sessions, projects, agents, and models. Filter by `All`, `Favorites`, `Running`, `Waiting`, `Error`, `Idle`, or `Hidden`. |
+| **Search & filters** | Search across task keys, titles, descriptions, comments, sessions, projects, agents, and models. Filter by `All`, `Favorites`, `Running`, `Waiting`, `Error`, `Idle`, or `Hidden`. |
 | **Bilingual** | English and Russian through the host's `ctx.t`, so the panel follows the app language. |
 
 ## Install
@@ -109,7 +110,7 @@ The panel contains three tabs: **Feed · Board · Sessions**.
 
 1. **Open a session** and press `Ctrl+Q`.
 2. **Feed** shows root sessions from every project, newest first. Archived sessions are included here because the Feed is a history, not just a to-do list. Click a row to inspect it, or use the arrow to jump to its project board.
-3. **Board** is the planning surface. Create a task, drag it between columns, and attach sessions from the Unassigned tray.
+3. **Board** is the planning surface. Create a task, open it to add a description or a comment, drag it between columns, and attach sessions from the Unassigned tray.
 4. **Compose** starts a new session directly into a task. You can choose the agent, model, and variant, then send with `Ctrl+Enter`.
 5. **Waiting** plates appear at the top of the Feed when a session needs a permission or a form. Answer without leaving the panel, or use `Open tab` to jump to the session.
 6. **Star** sessions you care about. Use the gear button to configure auto-hide.
@@ -118,7 +119,7 @@ The panel contains three tabs: **Feed · Board · Sessions**.
 
 | Concept | Meaning |
 | --- | --- |
-| **Task** | A local card with a generated key such as `PRJ-1`, a status, a priority, and zero or more sessions. Tasks are not visible to agents. |
+| **Task** | A local card with a generated key such as `PRJ-1`, a status, a priority, a description, comments, and zero or more sessions. Tasks are not visible to agents. |
 | **Session** | An OpenCode root session. A session can be attached to one task at a time. |
 | **Subagent** | A nested session. Running subagents and token usage roll up into the parent session and task. |
 | **Waiting item** | A pending permission or form request from a session. Waiting plates live in the Feed. |
@@ -146,7 +147,7 @@ The panel contains three tabs: **Feed · Board · Sessions**.
 | Shortcut | Where | Action |
 | --- | --- | --- |
 | `Ctrl+Q` / `Cmd+Q` | anywhere | Toggle the Manager panel |
-| `Ctrl+Enter` / `Cmd+Enter` | composer | Start a session or send a reply |
+| `Ctrl+Enter` / `Cmd+Enter` | composer, description, comment | Start a session, send a reply, save a description, or add a comment |
 | `Enter` | task title | Save the title |
 
 > [!NOTE]
@@ -161,7 +162,7 @@ OpenCode Manager is local-first by design:
 - It makes no external network requests, has no telemetry, and does not send task data to a model.
 - The plugin can answer permission and form requests. Only install plugins you trust.
 
-Task titles, keys, favorites, and hidden-session state stay on this machine and are not synced between devices.
+Task titles, descriptions, comments, keys, favorites, and hidden-session state stay on this machine and are not synced between devices.
 
 ## Compatibility and limitations
 

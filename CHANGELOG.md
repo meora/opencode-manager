@@ -11,7 +11,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - A session-scoped Manager side panel for OpenCode Desktop with `Feed`, `Board`, and `Sessions` tabs.
 - A cross-project Feed of root sessions, newest activity first, grouped by day, including archived sessions.
 - A local Kanban board with `Backlog`, `In progress`, `Review`, and `Done` columns, drag and drop, collapsible columns, and counters in headers.
-- Local tasks with generated per-project keys, priorities, session links, and family-wide token totals.
+- Local tasks with generated per-project keys, priorities, descriptions, comments, session links, and family-wide token totals.
 - An Unassigned tray with attach and "task from session" actions.
 - Session subagent rollups at any nesting depth, including running counts and token usage.
 - A waiting queue for permissions and forms with `Allow`, `Always`, `Reject`, `Open form`, and `Open tab`.

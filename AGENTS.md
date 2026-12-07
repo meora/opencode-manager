@@ -12,7 +12,7 @@ npm run check      # typecheck + production build
 
 ## Invariants
 
-- Tasks and favorites are local `Store.global` data. Never send them to a model, the server API, or a session prompt.
+- Tasks, descriptions, comments, and favorites are local `Store.global` data. Never send them to a model, the server API, or a session prompt.
 - A session belongs to at most one task. Attaching it elsewhere detaches it first.
 - Keep the panel usable at 560 px. Do not add horizontal scrolling.
 - Add every user-facing string to both `en` and `ru` in `src/gui/i18n.ts`.

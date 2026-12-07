@@ -5,6 +5,14 @@ import { i18n } from "./i18n.js"
 export const TaskStatusSchema = Schema.Literals(["backlog", "progress", "review", "done"] as const)
 export const TaskPrioritySchema = Schema.Literals(["high", "med", "low"] as const)
 
+export const TaskCommentSchema = Schema.Struct({
+  id: Schema.String,
+  body: Schema.String,
+  createdAt: Schema.Number,
+})
+
+export type TaskComment = typeof TaskCommentSchema.Type
+
 export const TaskSchema = Schema.Struct({
   id: Schema.String,
   projectID: Schema.String,
@@ -13,6 +21,8 @@ export const TaskSchema = Schema.Struct({
   status: TaskStatusSchema,
   priority: TaskPrioritySchema,
   sessionIDs: Schema.Array(Schema.String),
+  description: Schema.optional(Schema.String),
+  comments: Schema.optional(Schema.Array(TaskCommentSchema)),
   createdAt: Schema.Number,
   updatedAt: Schema.Number,
 })

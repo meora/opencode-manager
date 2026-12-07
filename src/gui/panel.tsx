@@ -342,7 +342,10 @@ export function createManager(props: { session: () => MountedSession }) {
     const needle = query().trim().toLowerCase()
     const state = filter()
     return projectTasks().filter((task) => {
-      if (needle && !`${task.key} ${task.title}`.toLowerCase().includes(needle)) return false
+      const text =
+        `${task.key} ${task.title} ${task.description ?? ""} ` +
+        `${(task.comments ?? []).map((comment) => comment.body).join(" ")}`.toLowerCase()
+      if (needle && !text.includes(needle)) return false
       if (state === "all") return true
       if (state === "favorites") return taskRows(task).some((row) => store.isFavorite(row.info.id))
       // Hidden sessions are unassigned by definition, so no task can match them.
@@ -925,6 +928,8 @@ export function createManager(props: { session: () => MountedSession }) {
     activeTab,
     createTask,
     updateTask,
+    addComment: store.addComment,
+    removeComment: store.removeComment,
     deleteTask,
     newTask,
     attach,

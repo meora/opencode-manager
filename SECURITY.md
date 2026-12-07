@@ -32,4 +32,4 @@ The most important security property is trust in the plugin code itself: once in
 
 ## Sensitive data
 
-Task titles and session references are local data, but they can still be sensitive. Avoid sharing screenshots that contain private project names, session titles, prompts, paths, or costs. When reporting a UI bug, crop the image or blur private content first.
+Task titles, descriptions, comments, and session references are local data, but they can still be sensitive. Avoid sharing screenshots that contain private project names, session titles, prompts, paths, or costs. When reporting a UI bug, crop the image or blur private content first.

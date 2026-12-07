@@ -1,8 +1,8 @@
 import { usePlugin } from "@opencode/plugin/gui"
-import { createEffect, createSignal, For, on, Show } from "solid-js"
+import { createEffect, createMemo, createSignal, For, on, Show } from "solid-js"
 import type { definition, TaskPriority, TaskStatus } from "../definition.js"
 import type { Manager } from "../panel.js"
-import { priorityLabel, taskStatusLabel } from "../status.js"
+import { priorityLabel, shortTime, taskStatusLabel } from "../status.js"
 import { SessionCard } from "./SessionCard.js"
 import { Empty, Select, SubagentBadge, SubagentTitles } from "./ui.js"
 
@@ -10,12 +10,25 @@ export function TaskView(props: { m: Manager }) {
   const ctx = usePlugin<typeof definition>()
   const m = props.m
   const task = () => m.selectedTask()
+  const comments = createMemo(() => task()?.comments ?? [])
   const [title, setTitle] = createSignal("")
+  const [description, setDescription] = createSignal("")
+  const [comment, setComment] = createSignal("")
 
   createEffect(
     on(
       () => task()?.title,
       (value) => setTitle(value ?? ""),
+    ),
+  )
+
+  createEffect(
+    on(
+      () => task()?.id,
+      () => {
+        setDescription(task()?.description ?? "")
+        setComment("")
+      },
     ),
   )
 
@@ -25,6 +38,23 @@ export function TaskView(props: { m: Manager }) {
     const next = title().trim()
     if (next && next !== current.title) m.updateTask(current.id, { title: next })
     else setTitle(current.title)
+  }
+
+  const saveDescription = (): void => {
+    const current = task()
+    if (!current) return
+    const next = description().trim()
+    if (next === (current.description ?? "")) return
+    setDescription(next)
+    m.updateTask(current.id, { description: next }, false)
+  }
+
+  const addComment = (): void => {
+    const current = task()
+    const text = comment().trim()
+    if (!current || !text) return
+    m.addComment(current.id, text)
+    setComment("")
   }
 
   return (
@@ -62,6 +92,25 @@ export function TaskView(props: { m: Manager }) {
           />
 
           <div class="om-fields">
+            <div class="om-field om-field-wide">
+              <span>{ctx.t("task.description")}</span>
+              <textarea
+                class="om-textarea om-task-description"
+                rows={3}
+                value={description()}
+                placeholder={ctx.t("task.descriptionPlaceholder")}
+                aria-label={ctx.t("task.description")}
+                onInput={(event) => setDescription(event.currentTarget.value)}
+                onBlur={saveDescription}
+                onKeyDown={(event) => {
+                  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+                    event.preventDefault()
+                    saveDescription()
+                    event.currentTarget.blur()
+                  }
+                }}
+              />
+            </div>
             <div class="om-field">
               <span>{ctx.t("task.status")}</span>
               <Select
@@ -162,6 +211,62 @@ export function TaskView(props: { m: Manager }) {
                 </For>
               </div>
             </Show>
+          </section>
+
+          <section class="om-section">
+            <div class="om-section-head">
+              <span>{ctx.t("task.comments")}</span>
+              <span class="om-count">{comments().length}</span>
+            </div>
+            <Show
+              when={comments().length > 0}
+              fallback={<div class="om-muted om-pad">{ctx.t("task.commentsEmpty")}</div>}
+            >
+              <div class="om-comment-list">
+                <For each={comments()}>
+                  {(item) => (
+                    <div class="om-comment">
+                      <div class="om-comment-head">
+                        <span class="om-comment-time">{shortTime(item.createdAt)}</span>
+                        <button
+                          class="om-btn om-btn-ghost om-btn-xs om-comment-delete"
+                          title={ctx.t("task.commentDelete")}
+                          aria-label={ctx.t("task.commentDelete")}
+                          onClick={() => m.removeComment(current().id, item.id)}
+                        >
+                          <ctx.ui.Icon name="trash" size="small" />
+                        </button>
+                      </div>
+                      <div class="om-comment-body">{item.body}</div>
+                    </div>
+                  )}
+                </For>
+              </div>
+            </Show>
+            <div class="om-comment-form">
+              <textarea
+                class="om-textarea"
+                rows={2}
+                value={comment()}
+                placeholder={ctx.t("task.commentPlaceholder")}
+                aria-label={ctx.t("task.commentPlaceholder")}
+                onInput={(event) => setComment(event.currentTarget.value)}
+                onKeyDown={(event) => {
+                  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+                    event.preventDefault()
+                    addComment()
+                  }
+                }}
+              />
+              <button
+                class="om-btn om-btn-primary om-btn-sm"
+                disabled={!comment().trim()}
+                onClick={addComment}
+              >
+                <ctx.ui.Icon name="plus" size="small" />
+                <span>{ctx.t("task.addComment")}</span>
+              </button>
+            </div>
           </section>
         </div>
       )}

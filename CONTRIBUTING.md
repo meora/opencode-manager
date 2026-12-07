@@ -70,7 +70,8 @@ There is no automated UI test suite yet. Before opening a pull request that touc
 
 - [ ] Open a session, press `Ctrl+Q`, and confirm the panel toggles.
 - [ ] Switch between `Feed`, `Board`, and `Sessions`; no layout overflow at 560 px.
-- [ ] Create a task, rename it, and drag it between all four columns.
+- [ ] Create a task, rename it, add a description, and drag it between all four columns.
+- [ ] Add and delete a comment; the comment count appears on the board card.
 - [ ] Collapse and expand every board column and the Unassigned tray; counters still match.
 - [ ] Attach and detach a session; the Unassigned tray updates.
 - [ ] Start a session from Compose with an agent/model/variant and confirm it lands in the task.

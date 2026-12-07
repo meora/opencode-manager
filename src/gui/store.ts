@@ -13,13 +13,18 @@ export type CreateTaskInput = {
   readonly prefix?: string
 }
 
-export type TaskPatch = Partial<Pick<Task, "title" | "status" | "priority">>
+export type TaskPatch = Partial<Pick<Task, "title" | "status" | "priority" | "description">>
 
 let sequence = 0
 
 function newID(): string {
   sequence = (sequence + 1) % 1_000_000
   return `tsk_${Date.now().toString(36)}_${sequence.toString(36)}`
+}
+
+function newCommentID(): string {
+  sequence = (sequence + 1) % 1_000_000
+  return `cmt_${Date.now().toString(36)}_${sequence.toString(36)}`
 }
 
 /** A short uppercase prefix for generated task keys. */
@@ -59,6 +64,7 @@ function insert(draft: Mutable<ManagerState>, input: CreateTaskInput): Mutable<T
     status: input.status ?? "backlog",
     priority: input.priority ?? "med",
     sessionIDs: [...(input.sessionIDs ?? [])],
+    comments: [],
     createdAt: now,
     updatedAt: now,
   }
@@ -84,6 +90,30 @@ export function createTaskStore(store: Persisted<ManagerState, ManagerState>) {
       if (patch.title !== undefined) task.title = patch.title.trim() || task.title
       if (patch.status !== undefined) task.status = patch.status
       if (patch.priority !== undefined) task.priority = patch.priority
+      if (patch.description !== undefined) task.description = patch.description.trim() || undefined
+      task.updatedAt = Date.now()
+    })
+  }
+
+  const addComment = (taskID: string, body: string): void => {
+    const text = body.trim()
+    if (!text) return
+    store.update((draft) => {
+      const task = draft.tasks.find((item) => item.id === taskID)
+      if (!task) return
+      const now = Date.now()
+      task.comments = [...(task.comments ?? []), { id: newCommentID(), body: text, createdAt: now }]
+      task.updatedAt = now
+    })
+  }
+
+  const removeComment = (taskID: string, commentID: string): void => {
+    store.update((draft) => {
+      const task = draft.tasks.find((item) => item.id === taskID)
+      if (!task) return
+      const next = (task.comments ?? []).filter((comment) => comment.id !== commentID)
+      if (next.length === (task.comments ?? []).length) return
+      task.comments = next
       task.updatedAt = Date.now()
     })
   }
@@ -184,6 +214,8 @@ export function createTaskStore(store: Persisted<ManagerState, ManagerState>) {
     create,
     update,
     remove,
+    addComment,
+    removeComment,
     assign,
     detach,
     cleanup,

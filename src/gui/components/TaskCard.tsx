@@ -19,6 +19,7 @@ export function TaskCard(props: {
   const runningAgents = () => rows().flatMap((row) => row.runningAgents)
   const running = () => rows().filter((row) => row.status === "running").length
   const waiting = () => rows().filter((row) => row.status === "waiting").length
+  const comments = () => props.task.comments?.length ?? 0
   const tokens = () => props.m.taskTokens(props.task)
   const tokenTitle = (): string =>
     ctx.t("task.tokensBreakdown", {
@@ -63,11 +64,19 @@ export function TaskCard(props: {
             </span>
           </Show>
           <SubagentTitles agents={runningAgents()} limit={2} class="om-task-agents" />
-          <Show when={tokens().total > 0}>
-            <span class="om-card-tokens" title={tokenTitle()}>
-              {ctx.t("task.tokens", { value: compactNumber(tokens().total) })}
-            </span>
-          </Show>
+          <div class="om-card-metrics">
+            <Show when={tokens().total > 0}>
+              <span class="om-card-tokens" title={tokenTitle()}>
+                {ctx.t("task.tokens", { value: compactNumber(tokens().total) })}
+              </span>
+            </Show>
+            <Show when={comments() > 0}>
+              <span class="om-card-comments" title={ctx.t("task.comments")}>
+                <ctx.ui.Icon name="comment" size="small" />
+                <span>{comments()}</span>
+              </span>
+            </Show>
+          </div>
         </div>
       </button>
     </div>
