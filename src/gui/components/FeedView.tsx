@@ -2,7 +2,7 @@ import { usePlugin } from "@opencode/plugin/gui"
 import { createMemo, For, Show } from "solid-js"
 import type { definition } from "../definition.js"
 import type { Manager } from "../panel.js"
-import { agentName, money, shortTime, statusLabel, type SessionRow } from "../status.js"
+import { agentName, money, sessionActivity, shortTime, statusLabel, type SessionRow } from "../status.js"
 import { Empty, FavoriteStar, StatusDot, SubagentTitles } from "./ui.js"
 
 type FeedGroup = {
@@ -46,7 +46,7 @@ function FeedRow(props: { m: Manager; row: SessionRow }) {
         <SubagentTitles agents={props.row.runningAgents} limit={1} class="om-row-agents" />
       </button>
       <div class="om-row-actions om-feed-actions">
-        <span class="om-feed-time">{shortTime(info().time.updated)}</span>
+        <span class="om-feed-time">{shortTime(sessionActivity(props.row))}</span>
         <span class="om-feed-cost" title={ctx.t("session.cost")}>
           {money(props.row.cost)}
         </span>
@@ -84,7 +84,7 @@ export function FeedView(props: { m: Manager }) {
   const groups = createMemo<FeedGroup[]>(() => {
     const map = new Map<string, SessionRow[]>()
     for (const row of m.visibleFeedRows()) {
-      const stamp = row.info.time.updated ?? row.info.time.created ?? 0
+      const stamp = sessionActivity(row)
       const key = dayKey(new Date(stamp))
       const list = map.get(key)
       if (list) list.push(row)
@@ -97,7 +97,7 @@ export function FeedView(props: { m: Manager }) {
 
     return [...map.entries()]
       .map(([key, rows]) => {
-        const stamp = rows[0]?.info.time.updated ?? rows[0]?.info.time.created ?? 0
+        const stamp = rows[0] ? sessionActivity(rows[0]) : 0
         const date = new Date(stamp)
         const label = sameDay(date, today)
           ? ctx.t("feed.today")

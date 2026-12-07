@@ -2,7 +2,7 @@ import { usePlugin } from "@opencode/plugin/gui"
 import { Show } from "solid-js"
 import type { definition } from "../definition.js"
 import type { Manager, PanelView } from "../panel.js"
-import { agentName, modelName, money, shortTime, statusLabel, type SessionRow } from "../status.js"
+import { agentName, modelName, money, sessionActivity, shortTime, statusLabel, type SessionRow } from "../status.js"
 import { StatusDot, SubagentBadge, SubagentTitles } from "./ui.js"
 
 export function SessionCard(props: {
@@ -29,7 +29,7 @@ export function SessionCard(props: {
         <div class="om-card-foot om-session-meta">
           <span class="om-ellipsis">{agentName(info())}</span>
           <span class="om-ellipsis">{modelName(info().model)}</span>
-          <span class="om-nowrap">{shortTime(info().time.updated)}</span>
+          <span class="om-nowrap">{shortTime(sessionActivity(props.row))}</span>
         </div>
       </button>
       <div class="om-card-foot om-session-sub">
@@ -37,30 +37,45 @@ export function SessionCard(props: {
           <span class="om-muted">{statusLabel(ctx.t, props.row.status)}</span>
           <SubagentTitles agents={props.row.runningAgents} limit={1} class="om-session-agents" />
         </span>
-        <Show when={props.onRestore}>
+        <span class="om-session-actions">
           <button
-            class="om-link"
+            class="om-btn om-btn-xs om-session-open"
+            title={ctx.t("action.openTab")}
+            aria-label={ctx.t("action.openTab")}
             onClick={(event) => {
               event.stopPropagation()
-              props.onRestore?.()
+              props.m.openTabByID(info().id)
             }}
             onKeyDown={(event) => event.stopPropagation()}
           >
-            {ctx.t("action.restore")}
+            <ctx.ui.Icon name="arrow-up-right" size="small" />
+            <span>{ctx.t("action.openTab")}</span>
           </button>
-        </Show>
-        <Show when={props.onDetach}>
-          <button
-            class="om-link"
-            onClick={(event) => {
-              event.stopPropagation()
-              props.onDetach?.()
-            }}
-            onKeyDown={(event) => event.stopPropagation()}
-          >
-            {ctx.t("action.detach")}
-          </button>
-        </Show>
+          <Show when={props.onRestore}>
+            <button
+              class="om-link"
+              onClick={(event) => {
+                event.stopPropagation()
+                props.onRestore?.()
+              }}
+              onKeyDown={(event) => event.stopPropagation()}
+            >
+              {ctx.t("action.restore")}
+            </button>
+          </Show>
+          <Show when={props.onDetach}>
+            <button
+              class="om-link"
+              onClick={(event) => {
+                event.stopPropagation()
+                props.onDetach?.()
+              }}
+              onKeyDown={(event) => event.stopPropagation()}
+            >
+              {ctx.t("action.detach")}
+            </button>
+          </Show>
+        </span>
       </div>
     </div>
   )

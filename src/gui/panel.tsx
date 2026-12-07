@@ -14,6 +14,7 @@ import {
   humanError,
   money,
   projectName,
+  sessionActivity,
   sumCost,
   type Filter,
   type SessionRow,
@@ -250,11 +251,7 @@ export function createManager(props: { session: () => MountedSession }) {
       .sessions()
       .filter((info) => !info.parentID)
       .map(makeRow)
-      .sort(
-        (left, right) =>
-          (right.info.time.updated ?? right.info.time.created ?? 0) -
-          (left.info.time.updated ?? left.info.time.created ?? 0),
-      )
+      .sort((left, right) => sessionActivity(right) - sessionActivity(left))
   })
 
   const rows = createMemo<SessionRow[]>(() => {
@@ -305,8 +302,8 @@ export function createManager(props: { session: () => MountedSession }) {
       if (store.forSession(row.info.id)) continue
       if (store.isFavorite(row.info.id)) continue
       if (store.isKept(row.info.id)) continue
-      const updated = row.info.time.updated ?? row.info.time.created ?? 0
-      if (updated > 0 && updated <= cutoff) set.add(row.info.id)
+      const activity = sessionActivity(row)
+      if (activity > 0 && activity <= cutoff) set.add(row.info.id)
     }
     return set
   })

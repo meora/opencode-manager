@@ -2,7 +2,7 @@ import { usePlugin } from "@opencode/plugin/gui"
 import { createSignal, For, Show } from "solid-js"
 import type { definition, TaskStatus } from "../definition.js"
 import type { Manager } from "../panel.js"
-import { agentName, modelName, shortTime, taskStatusLabel, type SessionRow } from "../status.js"
+import { agentName, modelName, sessionActivity, shortTime, taskStatusLabel, type SessionRow } from "../status.js"
 import { TaskCard } from "./TaskCard.js"
 import { Empty, Select, StatusDot, SubagentBadge, SubagentTitles } from "./ui.js"
 
@@ -20,7 +20,7 @@ function UnassignedRow(props: { m: Manager; row: SessionRow }) {
         <span class="om-row-title">{props.row.info.title || props.row.info.id}</span>
         <SubagentTitles agents={props.row.runningAgents} limit={1} class="om-row-agents" />
         <span class="om-row-meta">
-          {agentName(props.row.info)} · {modelName(props.row.info.model)} · {shortTime(props.row.info.time.updated)}
+          {agentName(props.row.info)} · {modelName(props.row.info.model)} · {shortTime(sessionActivity(props.row))}
         </span>
       </button>
       <div class="om-row-actions">

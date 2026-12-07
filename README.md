@@ -41,7 +41,7 @@ OpenCode Manager adds a 560 px side panel that answers those questions without l
 | **Board** | A local Kanban board with `Backlog`, `In progress`, `Review`, and `Done`. Drag tasks between columns, collapse any column, and see counters in `(parentheses)`. |
 | **Sessions** | A project-scoped session list with search and filters. Inspect a session, attach or detach it, open its tab, fork, compact, archive, or stop it. |
 | **Task cards** | Priority flag, task key, session counters (`total / running / waiting`), and a token total for the task and its whole subagent family. |
-| **Task detail** | A description and local comments on every task, with a comment count on the board card. |
+| **Task detail** | A description and local comments on every task, plus a direct `Open tab` action on each linked session. A comment count appears on the board card. |
 | **Unassigned** | Sessions that do not belong to a task yet, with attach and "task from session" actions. The tray collapses like a column. |
 | **Waiting queue** | Permissions and forms in one place, with `Allow`, `Always`, `Reject`, `Open form`, and `Open tab`. The Feed tab shows a badge with the number of sessions waiting. |
 | **Compose** | Start a new session into a task with an agent, model, variant, and prompt. Queue a prompt or steer a running session. `Ctrl+Enter` sends. |

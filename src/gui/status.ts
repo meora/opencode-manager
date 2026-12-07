@@ -23,6 +23,22 @@ export type SessionRow = {
   readonly tokens: TokenTotals
 }
 
+/**
+ * When the session actually did something, not when it was merely opened.
+ * `time.updated` can be bumped by viewing, while `idle`/`busy` track execution.
+ */
+export function sessionActivity(row: SessionRow): number {
+  const time = row.info.time
+  if (row.status === "running") return time.updated ?? time.busy ?? time.created
+  if (row.status === "waiting" || row.status === "error") {
+    return time.updated ?? time.idle ?? time.busy ?? time.created
+  }
+  if (row.status === "done") {
+    return time.archived ?? time.idle ?? time.updated ?? time.created
+  }
+  return time.idle ?? time.updated ?? time.created
+}
+
 export type Translator = (key: string, params?: Record<string, string | number | boolean>) => string
 
 export function deriveStatus(

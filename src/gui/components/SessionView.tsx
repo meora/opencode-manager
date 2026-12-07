@@ -2,7 +2,7 @@ import { usePlugin } from "@opencode/plugin/gui"
 import { Show } from "solid-js"
 import type { definition } from "../definition.js"
 import type { Manager } from "../panel.js"
-import { agentName, modelName, money, shortTime, statusLabel } from "../status.js"
+import { agentName, modelName, money, sessionActivity, shortTime, statusLabel } from "../status.js"
 import { WaitingQueue } from "./WaitingQueue.js"
 import { Empty, StatusDot, SubagentBadge, SubagentTitles } from "./ui.js"
 
@@ -58,7 +58,7 @@ export function SessionView(props: { m: Manager }) {
             </Show>
             <div class="om-kv">
               <span>{ctx.t("session.updated")}</span>
-              <b>{shortTime(info().time.updated)}</b>
+              <b>{shortTime(sessionActivity(current()))}</b>
             </div>
             <div class="om-kv">
               <span>{ctx.t("session.directory")}</span>
